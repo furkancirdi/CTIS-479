@@ -1,0 +1,42 @@
+﻿@{
+    @inject IConfiguration configuration
+}
+
+@{
+    ViewBag.Title = "Home Page";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body text-center p-5">
+
+                    <h1 class="display-5 fw-bold mb-3">
+                        Welcome to <span class="text-primary">@configuration["Title"]</span>
+                    </h1>
+
+                    <p class="text-muted mb-4">
+                        Your modern ASP.NET MVC application
+                    </p>
+
+                    <hr class="my-4" />
+
+                    <div class="mt-4">
+                        <p class="mb-1 fs-5">
+                            <strong>Version:</strong> @configuration["App:Version"]
+                        </p>
+                        <p class="fs-6 text-secondary">
+                            <strong>Release Date:</strong> @configuration["App:Date"]
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

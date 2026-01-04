@@ -1,0 +1,63 @@
+﻿@model GroupResponse
+
+@* Generated from Custom MVC Template. *@
+@* Model namespace using directive should be added to _ViewImports.cshtml. *@
+
+@{
+    var containerDivClass = "container";
+    ViewData["Title"] = "Group Details";
+}
+
+<div class="@containerDivClass py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-9">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="h3 mb-1">@ViewData["Title"]</h1>
+                    <small class="text-muted">View detailed information about this group.</small>
+                </div>
+                <div>
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Back to List
+                    </a>
+                </div>
+            </div>
+
+            @if (ViewBag.Message is not null)
+            {
+                <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                    @ViewBag.Message
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            @if (Model is not null)
+            {
+                <div class="card shadow-lg border-0 rounded-4">
+                    <div class="card-body p-4 p-md-5">
+
+                        <div class="row mb-4">
+                            <div class="col-md-4 col-12 text-muted fw-semibold">
+                                @Html.DisplayNameFor(groupResponse => groupResponse.Title)
+                            </div>
+                            <div class="col-md-8 col-12">
+                                @Html.DisplayFor(groupResponse => groupResponse.Title)
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex flex-wrap gap-2 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                Back to Group List
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>

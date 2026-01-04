@@ -1,0 +1,170 @@
+﻿@{
+    @inject IConfiguration configuration
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    @* Set in views to show the title string values *@
+    <title>@ViewData["Title"] - @configuration["Title"]</title>
+    @* Changed from @ViewData["Title"] - Products MVC to use Title in appsettings.json *@
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MVC.styles.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var controller = ViewContext?.RouteData?.Values["controller"] as string;
+        var action = ViewContext?.RouteData?.Values["action"] as string;
+
+        // Treat Users/Login and Users/Register as auth pages with minimal chrome
+        var isAuthPage =
+            string.Equals(controller, "Users", StringComparison.OrdinalIgnoreCase) &&
+            (string.Equals(action, "Login", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(action, "Register", StringComparison.OrdinalIgnoreCase));
+    }
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-code-square"></i> @configuration["Title"]
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @* Hide left-side app navigation entirely on Login/Register pages *@
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @* Movie Management Navigation - Available to everyone *@
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Movies" asp-action="Index">
+                                    <i class="bi bi-film"></i> Movies
+                                </a>
+                            </li>
+                            
+                            @* Admin-Only Navigation *@
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Directors" asp-action="Index">
+                                        <i class="bi bi-camera-reels"></i> Directors
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Genres" asp-action="Index">
+                                        <i class="bi bi-tags"></i> Genres
+                                    </a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Favourites" asp-action="Index">
+                                <i class="bi bi-tags"></i> Favourites
+                                </a>
+                            </li>
+                            
+                            @* Only show application links when authenticated *@
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link text-dark" asp-area="" asp-controller="Roles" asp-action="Index">
+                                            <i class="bi bi-shield-check"></i> Roles
+                                        </a>
+                                    </li>
+                                }
+
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Index">
+                                        <i class="bi bi-people-fill"></i> Users
+                                    </a>
+                                </li>
+
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Groups" asp-action="Index">
+                                        <i class="bi bi-collection-fill"></i> Groups
+                                    </a>
+                                    </li>
+                                }
+                                
+                            }
+                            @* When not authenticated and not on login/register pages, keep the left-side menu empty to avoid unrelated links *@
+                        }
+                    </ul>
+
+                    @* Right-side auth area *@
+                    <div class="navbar-text">
+                        <ul class="navbar-nav me-auto">
+                            @if (User.Identity.IsAuthenticated)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Details"
+                                       asp-route-id="@User.Claims.SingleOrDefault(claim => claim.Type == "Id")?.Value">
+                                        <i class="bi bi-person-circle"></i> @User.Identity.Name
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Logout">
+                                        <i class="bi bi-box-arrow-right"></i> Logout
+                                    </a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Register">
+                                        <i class="bi bi-person-plus"></i> Register
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Users" asp-action="Login">
+                                        <i class="bi bi-box-arrow-in-right"></i> Login
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    @* Use full width for views *@
+    <div class="container-fluid">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    @* Hide the footer on Login/Register pages to remove unrelated content *@
+    @if (!isAuthPage)
+    {
+        <footer class="border-top footer text-muted">
+            <div class="container-fluid">
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">
+                    <i class="bi bi-shield-lock"></i> Privacy
+                </a>
+            </div>
+        </footer>
+    }
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
